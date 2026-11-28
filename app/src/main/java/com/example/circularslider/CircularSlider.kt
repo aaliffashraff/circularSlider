@@ -365,6 +365,15 @@ class CircularSlider @JvmOverloads constructor(
         return true
     }
 
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val desiredSize = 200f.dpToPx().toInt()
+        val measuredWidth = resolveSize(desiredSize, widthMeasureSpec)
+        val measuredHeight = resolveSize(desiredSize, heightMeasureSpec)
+        val size = minOf(measuredWidth, measuredHeight)
+
+        setMeasuredDimension(size, size)
+    }
+
     override fun onSaveInstanceState(): Parcelable {
         val state = SavedState(super.onSaveInstanceState())
         state.value = value
