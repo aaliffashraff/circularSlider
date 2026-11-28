@@ -60,9 +60,7 @@ class CircularSlider @JvmOverloads constructor(
         private const val MIN_VALUE = 0f
         private const val MAX_VALUE = 100f
         private const val DEFAULT_VALUE = 0f
-
         private const val DEFAULT_TRACK_WIDTH_DP = 55f
-        private const val MIN_TRACK_RADIUS_DP = 40f
     }
 
     var onValueChange: ((Float) -> Unit)? = null
@@ -102,7 +100,6 @@ class CircularSlider @JvmOverloads constructor(
 
     private var lastAngle = 0f
     private var dragging = false
-
     private var lastCenterTapTime: Long? = null
     private var doubleTapInProgress = false
     private var touchDownX = 0f
@@ -120,25 +117,15 @@ class CircularSlider @JvmOverloads constructor(
 
         val availableWidth = width - paddingLeft - paddingRight
         val availableHeight = height - paddingTop - paddingBottom
-
-        // Use the smallest dimension to keep the view circular
         val size = minOf(availableWidth, availableHeight).toFloat()
 
         val centerX = paddingLeft + availableWidth / 2f
         val centerY = paddingTop + availableHeight / 2f
 
         val outerRadius = size / 2f
-
-        // Grey border thickness
         val borderWidth = 8f.dpToPx()
-
-        // Navy track
         val trackRadius = outerRadius - borderWidth
-
-        // Light blue center
         val innerRadius = trackRadius - trackWidth
-
-        // Progress arc in the middle of the track
         val progressRadius = (trackRadius + innerRadius) / 2f
 
         return DrawDims(
@@ -157,24 +144,18 @@ class CircularSlider @JvmOverloads constructor(
         val longLength = 12f.dpToPx()
         val shortLength = 6f.dpToPx()
 
-        // Center of the navy track
         val middleRadius = (d.trackRadius + d.innerRadius) / 2f
 
         for (i in 0 until 16) {
 
             val angle = Math.toRadians(i * 22.5)
-
             val isLong = i % 2 == 0
-
             val tickLength = if (isLong) longLength else shortLength
 
-            // Center each graduation around the middle radius
             val startRadius = middleRadius + tickLength / 2f
             val endRadius = middleRadius - tickLength / 2f
-
             val startX = d.centerX + startRadius * sin(angle).toFloat()
             val startY = d.centerY - startRadius * cos(angle).toFloat()
-
             val endX = d.centerX + endRadius * sin(angle).toFloat()
             val endY = d.centerY - endRadius * cos(angle).toFloat()
 
@@ -217,10 +198,7 @@ class CircularSlider @JvmOverloads constructor(
     private fun drawValue(canvas: Canvas, d: DrawDims) {
 
         val text = "${value.toInt()}%"
-
         textPaint.textSize = 60f.dpToPx()
-
-        // Center the text vertically
         val textY = d.centerY - (textPaint.ascent() + textPaint.descent()) / 2f
 
         canvas.drawText(
@@ -237,9 +215,7 @@ class CircularSlider @JvmOverloads constructor(
         val dx = x - d.centerX
         val dy = y - d.centerY
 
-        var angle = Math.toDegrees(
-            atan2(dy.toDouble(), dx.toDouble())
-        ).toFloat() + 90f
+        var angle = Math.toDegrees(atan2(dy.toDouble(), dx.toDouble())).toFloat() + 90f
 
         if (angle < 0f) {
             angle += 360f
@@ -265,24 +241,20 @@ class CircularSlider @JvmOverloads constructor(
                 touchDownX = event.x
                 touchDownY = event.y
 
-                // Touch inside the inner circle
                 if (distance < d.innerRadius) {
                     doubleTapInProgress = true
                     dragging = false
                     return true
                 }
 
-                // Touch on the track
                 if (distance <= d.trackRadius &&
                     distance >= d.innerRadius) {
 
                     dragging = true
                     doubleTapInProgress = false
                     lastAngle = getAngle(event.x, event.y, d)
-
                     return true
                 }
-
                 return false
             }
 
@@ -291,7 +263,6 @@ class CircularSlider @JvmOverloads constructor(
                 if (dragging) {
 
                     val currentAngle = getAngle(event.x, event.y, d)
-
                     var difference = currentAngle - lastAngle
 
                     if (difference > 180f) {
@@ -303,7 +274,6 @@ class CircularSlider @JvmOverloads constructor(
                     }
 
                     value += difference / 3.6f
-
                     lastAngle = currentAngle
                 }
 
@@ -318,7 +288,6 @@ class CircularSlider @JvmOverloads constructor(
                         doubleTapInProgress = false
                     }
                 }
-
                 return true
             }
 
@@ -339,7 +308,6 @@ class CircularSlider @JvmOverloads constructor(
                         lastCenterTapTime = now
                     }
                 }
-
                 dragging = false
                 doubleTapInProgress = false
 
@@ -352,11 +320,9 @@ class CircularSlider @JvmOverloads constructor(
 
                 dragging = false
                 doubleTapInProgress = false
-
                 return true
             }
         }
-
         return true
     }
 
